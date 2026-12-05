@@ -120,14 +120,4 @@ Without `SMTP_HOST`/`SMTP_USER`/`SMTP_PASS` the app still works: emails are skip
 - The return window is 7 days from delivery, enforced in `app/api/orders/[id]/route.ts`.
 - The pincode delivery estimate is rule-based (`app/api/shipping/check/route.ts`). Plug in the courier's serviceability API when the shipping account is ready.
 
-## Setup errors you may hit
 
-**`E11000 duplicate key ... users index: phoneNumber_1 dup key { phoneNumber: null }`**
-The connection string points at a database that an older build created. Run `npm run db:doctor` once (it drops leftover indexes and unusable user records), then run `npm run seed` again.
-If `MONGODB_URI` has no database name, MongoDB silently uses `test`; add `/stepx` to the URI so the app gets its own clean database.
-
-**`Illegal arguments: string, undefined` on login, or `password: Path password is required` on forgot-password**
-Same cause: user documents left behind by the old schema without a password. `npm run db:doctor` removes them and `npm run seed` recreates the demo accounts.
-
-**`Cannot call ... before initial connection is complete`**
-Fixed in `lib/db/connection.ts`: the connection attempt is cached and awaited, so parallel requests cannot query before the driver is ready. If it appears again, make sure only one `MONGODB_URI` is set and restart `npm run dev`.
